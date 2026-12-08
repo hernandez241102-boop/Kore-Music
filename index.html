@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kore Música</title>
+<meta name="theme-color" content="#16181c">
+<meta name="description" content="Reproductor personal de música gratis y legal: Audius, radios en vivo y tus propios archivos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Kore Música · Titanium & Sunset Amber
+   Fondo titanio oscuro, acento ámbar de atardecer, tarjetas metálicas. */
+:root{
+  --bg:#16181c;--bg2:#1f2227;--card:#262a30;--line:#33383f;
+  --ink:#eef0f3;--mute:#9aa1ab;--amber:#ffb02e;--sunset:#ff6a2b;
+  --grad:linear-gradient(135deg,var(--amber),var(--sunset));
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;padding:calc(14px + var(--safe-t)) 18px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+header h1 i{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-style:normal;color:#16181c;font-size:17px}
+main{padding:0 18px calc(170px + var(--safe-b));max-width:900px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+h2{font-size:20px;margin:22px 0 10px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;padding:9px 15px;border-radius:99px;background:var(--card);color:var(--mute);font-size:14px;font-weight:600;min-height:40px}
+.chip.on{background:var(--grad);color:#16181c}
+.search{display:flex;gap:8px;margin:6px 0 4px}
+.search input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px}
+.search button{height:48px;padding:0 18px;border-radius:14px;background:var(--grad);color:#16181c;font-weight:800}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;width:100%;text-align:left}
+.row:hover,.row.cur{background:var(--bg2)}
+.row.cur .t{color:var(--amber)}
+.art{flex:none;width:52px;height:52px;border-radius:10px;background:var(--card) center/cover;display:grid;place-items:center;color:var(--mute);font-weight:800;overflow:hidden}
+.meta{flex:1;overflow:hidden}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.ic.fav{color:var(--amber)}
+svg{width:22px;height:22px;fill:currentColor}
+.empty{color:var(--mute);padding:28px 8px;text-align:center}
+.hero{margin-top:4px;border-radius:22px;padding:22px;background:radial-gradient(120% 140% at 100% 0,#ff6a2b55,transparent 60%),linear-gradient(160deg,#2c3037,#1c1f24);border:1px solid var(--line)}
+.hero b{display:block;font-size:22px;line-height:1.15}
+.hero p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--mute);margin-top:8px;cursor:pointer}
+.drop b{color:var(--amber)}
+.drop input{display:none}
+/* mini player */
+#mini{position:fixed;left:10px;right:10px;bottom:calc(74px + var(--safe-b));z-index:9;display:none;align-items:center;gap:10px;padding:8px;border-radius:18px;background:#2a2e35ee;backdrop-filter:blur(14px);border:1px solid var(--line);max-width:880px;margin:0 auto}
+#mini.on{display:flex}
+#mini .meta{cursor:pointer}
+#mini .bar{position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+#mini .bar i{display:block;height:100%;width:0;background:var(--grad)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:space-around;padding:6px 6px calc(6px + var(--safe-b));background:#16181cf2;backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--mute);font-size:11px;font-weight:600;min-height:52px}
+nav button.on{color:var(--amber)}
+/* full player */
+#full{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 24px calc(24px + var(--safe-b));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+#full.on{transform:none}
+#full::before{content:"";position:absolute;inset:0;background:var(--glow,none) center/cover;filter:blur(60px) saturate(1.4);opacity:.35;z-index:-1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.cover{width:min(78vw,380px);aspect-ratio:1;margin:18px auto 22px;border-radius:24px;background:var(--card) center/cover;box-shadow:0 30px 60px #0008;display:grid;place-items:center;font-size:64px;font-weight:800;color:var(--mute)}
+.ft{font-size:22px;font-weight:800;line-height:1.2}
+.fs{color:var(--mute);margin-top:2px}
+.seek{margin-top:18px}
+input[type=range]{width:100%;accent-color:var(--amber);height:28px}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.ctr{display:flex;justify-content:space-between;align-items:center;margin:14px auto 0;max-width:360px;width:100%}
+.ctr .ic{width:52px;height:52px}
+.ctr .ic.on{color:var(--amber)}
+.play{width:76px;height:76px;border-radius:50%;background:var(--grad);color:#16181c;display:grid;place-items:center;box-shadow:0 10px 30px #ff6a2b55}
+.play svg{width:34px;height:34px}
+.src{margin-top:18px;text-align:center;color:var(--mute);font-size:13px}
+.src a{color:var(--amber)}
+.toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-140%);z-index:30;background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;transition:transform .25s}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#full{transition:none}}
+@media (min-width:700px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}}
+</style>
+</head>
+<body>
+<header><h1><i>K</i><span id="ttl">Inicio</span></h1></header>
+<main>
+  <section class="view on" id="v-home">
+    <div class="hero"><b>Música gratis y legal</b><p>Artistas independientes de Audius, radios en vivo de todo el mundo y tus propios archivos. Sin anuncios ni cuentas.</p></div>
+    <h2>En tendencia</h2>
+    <div class="chips" id="genres"></div>
+    <div class="list grid2" id="trend"><div class="empty">Cargando…</div></div>
+    <div id="jhome" hidden><h2>Lo más escuchado en Jamendo</h2><div class="list grid2" id="jtrend"></div></div>
+  </section>
+  <section class="view" id="v-search">
+    <div class="chips" id="srcs"><button class="chip on" data-s="audius">Audius</button><button class="chip" data-s="jamendo">Jamendo</button></div>
+    <form class="search" id="fs"><input id="q" type="search" placeholder="Canción, artista o género" autocomplete="off" enterkeyhint="search"><button>Buscar</button></form>
+    <div class="list grid2" id="res"><div class="empty">Busca entre millones de canciones libres de artistas independientes.</div></div>
+  </section>
+  <section class="view" id="v-radio">
+    <form class="search" id="fr"><input id="rq" type="search" placeholder="Nombre o género (ej. rock, noticias)" enterkeyhint="search"><button>Buscar</button></form>
+    <div class="chips" id="rchips"></div>
+    <div class="list grid2" id="radios"><div class="empty">Cargando…</div></div>
+  </section>
+  <section class="view" id="v-mine">
+    <label class="drop">Toca para agregar tus canciones<br><b>MP3, M4A, OGG, FLAC, WAV</b><input type="file" id="files" accept="audio/*" multiple></label>
+    <h2>Mis canciones</h2>
+    <div class="list" id="mine"></div>
+    <h2>Ajustes</h2>
+    <form class="search" id="fj"><input id="jkey" placeholder="Client ID de Jamendo" autocomplete="off" spellcheck="false"><button>Guardar</button></form>
+    <p class="s" style="white-space:normal">Consíguelo gratis en <a style="color:var(--amber)" href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> (crea una app y copia el Client ID). Sin él, Jamendo queda apagado y todo lo demás funciona.</p>
+  </section>
+  <section class="view" id="v-favs">
+    <div class="list" id="favs"></div>
+  </section>
+</main>
+
+<div id="mini">
+  <div class="art" id="m-art"></div>
+  <div class="meta" id="m-open"><div class="t" id="m-t"></div><div class="s" id="m-s"></div></div>
+  <button class="ic" id="m-play" aria-label="Reproducir"></button>
+  <button class="ic" id="m-next" aria-label="Siguiente"></button>
+  <div class="bar"><i id="m-bar"></i></div>
+</div>
+
+<nav id="nav">
+  <button data-v="home" class="on"></button><button data-v="search"></button><button data-v="radio"></button><button data-v="mine"></button><button data-v="favs"></button>
+</nav>
+
+<section id="full" aria-label="Reproductor">
+  <div class="top"><button class="ic" id="f-close" aria-label="Cerrar"></button><span class="s">Reproduciendo</span><button class="ic" id="f-fav" aria-label="Favorito"></button></div>
+  <div class="cover" id="f-art"></div>
+  <div class="ft" id="f-t"></div><div class="fs" id="f-s"></div>
+  <div class="seek"><input type="range" id="f-seek" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span id="f-cur">0:00</span><span id="f-dur">0:00</span></div></div>
+  <div class="ctr">
+    <button class="ic" id="f-shuf" aria-label="Aleatorio"></button>
+    <button class="ic" id="f-prev" aria-label="Anterior"></button>
+    <button class="play" id="f-play" aria-label="Reproducir"></button>
+    <button class="ic" id="f-next" aria-label="Siguiente"></button>
+    <button class="ic" id="f-rep" aria-label="Repetir"></button>
+  </div>
+  <div class="src" id="f-src"></div>
+</section>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zm8 0h4v14h-4z',next:'M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z',prev:'M6 6h2v12H6zm3.5 6l8.5 6V6z',
+ heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z',
+ down:'M7.4 8.6L12 13.2l4.6-4.6L18 10l-6 6-6-6z',shuf:'M10.6 9.2L5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 17.9 7.5l2.1 2.1V4zm.3 9.4l-1.4 1.4 3.1 3.1L14.5 20H20v-5.5l-2 2z',
+ rep:'M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z',home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+ search:'M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z',
+ radio:'M3.2 6.2C2.5 6.5 2 7.2 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H8.3l8.3-3.4L16 1zM7 20a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm13-8h-2v-2h-2v2H4V8h16z',
+ folder:'M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z',del:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'};
+const ico=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('km.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('km.'+k,JSON.stringify(v))}catch{}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const fmt=s=>!isFinite(s)?'En vivo':`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ---------- Fuentes ---------- */
+const APP='KoreMusica';
+const AUD='https://api.audius.co/v1';
+const fromAudius=t=>({id:'au:'+t.id,kind:'audius',title:t.title,artist:t.user?.name||'',art:t.artwork?.['480x480']||t.artwork?.['150x150']||'',
+  url:`${AUD}/tracks/${t.id}/stream?app_name=${APP}`,link:t.permalink?'https://audius.co'+t.permalink:'',dur:t.duration});
+async function audius(path){const r=await fetch(`${AUD}${path}${path.includes('?')?'&':'?'}app_name=${APP}`);if(!r.ok)throw Error(r.status);return ((await r.json()).data||[]).filter(t=>t.is_streamable!==false).map(fromAudius)}
+const JAM='https://api.jamendo.com/v3.0/tracks/';
+let jkey=store.get('jkey','8234c4e7');
+const fromJam=t=>({id:'ja:'+t.id,kind:'jamendo',title:t.name,artist:t.artist_name,art:t.image||t.album_image||'',url:t.audio,link:t.shareurl,dur:t.duration});
+async function jamendo(params){if(!jkey)throw Error('nokey');const r=await fetch(`${JAM}?client_id=${encodeURIComponent(jkey)}&format=json&limit=40&audioformat=mp32&imagesize=300&include=musicinfo&${params}`);
+  if(!r.ok)throw Error(r.status);const j=await r.json();if(j.headers&&j.headers.status!=='success')throw Error(j.headers.error_message||'jamendo');return (j.results||[]).filter(t=>t.audio).map(fromJam)}
+const RB=['https://de1.api.radio-browser.info','https://fi1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+async function radio(params){
+  for(const h of RB){try{const r=await fetch(`${h}/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=60&${params}`);if(r.ok){
+    return (await r.json()).filter(s=>(s.url_resolved||'').startsWith('https')).map(s=>({id:'rb:'+s.stationuuid,kind:'radio',title:s.name.trim(),
+      artist:[s.state,s.country].filter(Boolean).join(', ')+(s.tags?' · '+s.tags.split(',').slice(0,2).join(', '):''),art:s.favicon||'',url:s.url_resolved,link:s.homepage,live:true}))}}catch{}}
+  throw Error('radio')}
+
+/* ---------- Archivos propios (IndexedDB) ---------- */
+const idb=new Promise((ok,ko)=>{try{const r=indexedDB.open('kore-musica',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+const tx=async(mode,fn)=>{const db=await idb;return new Promise((ok,ko)=>{const t=db.transaction('songs',mode);const r=fn(t.objectStore('songs'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+let mine=[];const urls={};
+async function loadMine(){try{mine=(await tx('readonly',s=>s.getAll()))||[]}catch{mine=[]}
+  mine.sort((a,b)=>a.added-b.added);
+  for(const m of mine){if(!urls[m.id])urls[m.id]=URL.createObjectURL(m.blob)}
+  renderList('#mine',mine.map(asTrack),'Todavía no agregas canciones. Se guardan en este teléfono y funcionan sin internet.',true)}
+const asTrack=m=>({id:m.id,kind:'local',title:m.title,artist:m.artist||'Mi música',art:'',url:urls[m.id]});
+$('#files').onchange=async e=>{const fs=[...e.target.files];let n=0;
+  for(const f of fs){const base=f.name.replace(/\.[^.]+$/,'');const [a,t]=base.includes(' - ')?base.split(' - ',2):['',base];
+    try{await tx('readwrite',s=>s.put({id:'lo:'+Date.now()+Math.random().toString(36).slice(2,7),title:t.trim(),artist:a.trim(),blob:f,added:Date.now()}));n++}catch{toast('No se pudo guardar '+f.name)}}
+  e.target.value='';toast(`${n} canción(es) agregadas`);loadMine()};
+
+/* ---------- Listas ---------- */
+let favs=store.get('favs',[]);const isFav=id=>favs.some(f=>f.id===id);
+function toggleFav(t){favs=isFav(t.id)?favs.filter(f=>f.id!==t.id):[...favs,{...t,url:t.kind==='local'?'':t.url}];store.set('favs',favs);renderFavs();syncFull();
+  document.querySelectorAll(`[data-fav="${CSS.escape(t.id)}"]`).forEach(b=>b.classList.toggle('fav',isFav(t.id)))}
+const lists={};
+function renderList(sel,arr,empty,local){lists[sel]=arr;const el=$(sel);
+  if(!arr.length){el.innerHTML=`<div class="empty">${esc(empty)}</div>`;return}
+  el.innerHTML=arr.map((t,i)=>`<div class="row${cur&&cur.id===t.id?' cur':''}" data-l="${sel}" data-i="${i}">
+    <div class="art" ${t.art?`style="background-image:url('${esc(t.art)}')"`:''}>${t.art?'':esc((t.title||'?')[0].toUpperCase())}</div>
+    <div class="meta" data-go><div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist)}${t.live?' · En vivo':t.dur?' · '+fmt(t.dur):''}</div></div>
+    ${local?`<button class="ic" data-del aria-label="Borrar">${ico('del')}</button>`:`<button class="ic${isFav(t.id)?' fav':''}" data-fav="${esc(t.id)}" aria-label="Favorito">${ico('heart')}</button>`}</div>`).join('')}
+document.addEventListener('click',async e=>{const row=e.target.closest('.row');if(!row)return;const arr=lists[row.dataset.l];const i=+row.dataset.i;const t=arr[i];
+  if(e.target.closest('[data-fav]'))return toggleFav(t);
+  if(e.target.closest('[data-del]')){await tx('readwrite',s=>s.delete(t.id));URL.revokeObjectURL(urls[t.id]);delete urls[t.id];return loadMine()}
+  playList(arr,i)});
+function renderFavs(){const arr=favs.map(f=>f.kind==='local'?(mine.find(m=>m.id===f.id)?asTrack(mine.find(m=>m.id===f.id)):null):f).filter(Boolean);
+  renderList('#favs',arr,'Toca el corazón en cualquier canción o radio para guardarla aquí.')}
+
+/* ---------- Inicio ---------- */
+const GEN=[['Todo',''],['Electrónica','Electronic'],['Hip-Hop','Hip-Hop/Rap'],['Lo-Fi','Lo-Fi'],['Pop','Pop'],['Rock','Rock'],['Latina','Latin'],['R&B','R&B/Soul'],['Ambient','Ambient'],['Jazz','Jazz']];
+let gen=store.get('gen','');
+function chips(){$('#genres').innerHTML=GEN.map(([n,v])=>`<button class="chip${v===gen?' on':''}" data-g="${esc(v)}">${esc(n)}</button>`).join('')}
+$('#genres').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;gen=b.dataset.g;store.set('gen',gen);chips();loadTrend()};
+async function loadTrend(){$('#trend').innerHTML='<div class="empty">Cargando…</div>';
+  try{renderList('#trend',await audius(`/tracks/trending?limit=40${gen?'&genre='+encodeURIComponent(gen):''}`),'No hay canciones en este género ahora.')}
+  catch{$('#trend').innerHTML='<div class="empty">No se pudo conectar con Audius. Revisa tu internet y vuelve a intentar.</div>'}
+  $('#jhome').hidden=!jkey;if(jkey){const JG={'Electronic':'electronic','Hip-Hop/Rap':'hiphop','Lo-Fi':'lofi','Pop':'pop','Rock':'rock','Latin':'latin','R&B/Soul':'rnb','Ambient':'ambient','Jazz':'jazz'};
+    try{renderList('#jtrend',await jamendo('order=popularity_week'+(gen&&JG[gen]?'&tags='+JG[gen]:'')),'Sin resultados en Jamendo para este género.')}
+    catch(e){$('#jtrend').innerHTML='<div class="empty">Jamendo no respondió. Revisa tu Client ID en Mi música → Ajustes.</div>'}}}
+$('#jkey').value=jkey;
+$('#fj').onsubmit=e=>{e.preventDefault();jkey=$('#jkey').value.trim();store.set('jkey',jkey);toast(jkey?'Jamendo activado':'Jamendo apagado');loadTrend()};
+
+/* ---------- Buscar ---------- */
+let ssrc=store.get('ssrc','audius');
+const paintSrc=()=>document.querySelectorAll('#srcs .chip').forEach(b=>b.classList.toggle('on',b.dataset.s===ssrc));paintSrc();
+$('#srcs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;ssrc=b.dataset.s;store.set('ssrc',ssrc);paintSrc();if($('#q').value.trim())$('#fs').requestSubmit()};
+$('#fs').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+  if(ssrc==='jamendo'&&!jkey){$('#res').innerHTML='<div class="empty">Para buscar en Jamendo pega tu Client ID en Mi música → Ajustes.</div>';return}
+  $('#res').innerHTML='<div class="empty">Buscando…</div>';
+  try{renderList('#res',ssrc==='jamendo'?await jamendo('search='+encodeURIComponent(q)):await audius(`/tracks/search?query=${encodeURIComponent(q)}&limit=50`),`Nada para “${q}”. Prueba otro nombre o género.`)}
+  catch{$('#res').innerHTML='<div class="empty">No se pudo buscar. Revisa tu internet.</div>'}};
+
+/* ---------- Radio ---------- */
+const RC=[['México','countrycode=MX'],['Pop','tag=pop'],['Rock','tag=rock'],['Regional','tag=regional mexicano'],['Noticias','tag=news'],['Jazz','tag=jazz'],['Clásica','tag=classical'],['Lo-Fi','tag=lofi'],['Mundo','']];
+let rsel=store.get('rsel','countrycode=MX');
+function rchips(){$('#rchips').innerHTML=RC.map(([n,v])=>`<button class="chip${v===rsel?' on':''}" data-r="${esc(v)}">${esc(n)}</button>`).join('')}
+$('#rchips').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rsel=b.dataset.r;store.set('rsel',rsel);rchips();loadRadio(rsel)};
+async function loadRadio(p){$('#radios').innerHTML='<div class="empty">Cargando radios…</div>';
+  try{renderList('#radios',await radio(p),'No hay radios para eso.')}catch{$('#radios').innerHTML='<div class="empty">No se pudo cargar el directorio de radios.</div>'}}
+$('#fr').onsubmit=e=>{e.preventDefault();const q=$('#rq').value.trim();if(q){rsel='';rchips();loadRadio('name='+encodeURIComponent(q))}};
+
+/* ---------- Reproductor ---------- */
+const au=$('#au');let queue=[],qi=-1,cur=null,shuf=store.get('shuf',false),rep=store.get('rep',false);
+function playList(arr,i){queue=arr.slice();qi=i;start()}
+function start(){cur=queue[qi];if(!cur)return;au.src=cur.url;au.play().catch(()=>toast('Toca reproducir para empezar'));paint();
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('cur',lists[r.dataset.l]?.[+r.dataset.i]?.id===cur.id));
+  store.set('last',cur.kind==='local'?null:cur)}
+function next(dir=1){if(!queue.length)return;
+  if(shuf&&dir>0&&queue.length>1){let n;do n=Math.floor(Math.random()*queue.length);while(n===qi);qi=n}
+  else{qi+=dir;if(qi>=queue.length)qi=0;if(qi<0)qi=queue.length-1}start()}
+function toggle(){if(!cur)return;au.paused?au.play().catch(()=>{}):au.pause()}
+au.onended=()=>{if(rep){au.currentTime=0;au.play()}else next()};
+au.onerror=()=>{if(!cur)return;toast(cur.live?'Esta radio no responde, prueba otra':'No se pudo reproducir, paso a la siguiente');if(!cur.live&&queue.length>1)setTimeout(()=>next(),900)};
+au.onplay=au.onpause=()=>{const i=ico(au.paused?'play':'pause');$('#m-play').innerHTML=i;$('#f-play').innerHTML=i;if('mediaSession'in navigator)navigator.mediaSession.playbackState=au.paused?'paused':'playing'};
+au.ontimeupdate=()=>{const d=au.duration,c=au.currentTime;const p=isFinite(d)&&d?c/d:0;$('#m-bar').style.width=p*100+'%';
+  if(!seeking)$('#f-seek').value=p*1000;$('#f-cur').textContent=fmt(c).replace('En vivo','0:00');$('#f-dur').textContent=fmt(d)};
+let seeking=false;const sk=$('#f-seek');
+sk.oninput=()=>{seeking=true};sk.onchange=()=>{if(isFinite(au.duration))au.currentTime=sk.value/1000*au.duration;seeking=false};
+function artHTML(el,t){el.style.backgroundImage=t.art?`url("${t.art.replace(/"/g,'%22')}")`:'';el.textContent=t.art?'':(t.title||'?')[0].toUpperCase()}
+function paint(){$('#mini').classList.add('on');artHTML($('#m-art'),cur);$('#m-t').textContent=cur.title;$('#m-s').textContent=cur.artist;
+  artHTML($('#f-art'),cur);$('#f-t').textContent=cur.title;$('#f-s').textContent=cur.artist;
+  $('#full').style.setProperty('--glow',cur.art?`url("${cur.art.replace(/"/g,'%22')}")`:'none');
+  sk.disabled=!!cur.live;
+  const src=cur.kind==='audius'?'Audius':cur.kind==='jamendo'?'Jamendo (Creative Commons)':cur.kind==='radio'?'Radio Browser':'Tus archivos';
+  $('#f-src').innerHTML=cur.link?`Fuente: <a href="${esc(cur.link)}" target="_blank" rel="noopener">${src}</a>`:'Fuente: '+src;
+  syncFull();
+  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.artist,album:'Kore Música',artwork:cur.art?[{src:cur.art,sizes:'480x480'}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}}
+function syncFull(){if(!cur)return;$('#f-fav').classList.toggle('fav',isFav(cur.id));
+  $('#f-shuf').classList.toggle('on',shuf);$('#f-rep').classList.toggle('on',rep)}
+if('mediaSession'in navigator){const ms=navigator.mediaSession;
+  [['play',()=>au.play()],['pause',()=>au.pause()],['nexttrack',()=>next(1)],['previoustrack',()=>au.currentTime>3?au.currentTime=0:next(-1)],
+   ['seekto',d=>{if(isFinite(au.duration))au.currentTime=d.seekTime}]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch{}})}
+$('#m-play').onclick=$('#f-play').onclick=toggle;$('#m-next').onclick=$('#f-next').onclick=()=>next(1);
+$('#f-prev').onclick=()=>au.currentTime>3?au.currentTime=0:next(-1);
+$('#f-shuf').onclick=()=>{shuf=!shuf;store.set('shuf',shuf);syncFull();toast(shuf?'Aleatorio activado':'Aleatorio apagado')};
+$('#f-rep').onclick=()=>{rep=!rep;store.set('rep',rep);syncFull();toast(rep?'Repetir esta canción':'Repetir apagado')};
+$('#f-fav').onclick=()=>cur&&toggleFav(cur);
+$('#m-open').onclick=$('#m-art').onclick=()=>{$('#full').classList.add('on');history.pushState({full:1},'')};
+$('#f-close').onclick=()=>history.back();
+addEventListener('popstate',()=>$('#full').classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='Escape'&&$('#full').classList.contains('on'))history.back()});
+
+/* ---------- Navegación ---------- */
+const NAV=[['home','Inicio','home'],['search','Buscar','search'],['radio','Radio','radio'],['mine','Mi música','folder'],['favs','Favoritos','heart']];
+$('#nav').innerHTML=NAV.map(([v,n,i])=>`<button data-v="${v}">${ico(i)}${n}</button>`).join('');
+const loaded={};
+function go(v){NAV.forEach(([k])=>$('#v-'+k).classList.toggle('on',k===v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#ttl').textContent=NAV.find(n=>n[0]===v)[1];store.set('view',v);scrollTo(0,0);
+  if(v==='radio'&&!loaded.radio){loaded.radio=1;rchips();loadRadio(rsel)}
+  if(v==='search')setTimeout(()=>$('#q').focus(),50)}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
+$('#m-play').innerHTML=$('#f-play').innerHTML=ico('play');$('#m-next').innerHTML=$('#f-next').innerHTML=ico('next');$('#f-prev').innerHTML=ico('prev');
+$('#f-close').innerHTML=ico('down');$('#f-fav').innerHTML=ico('heart');$('#f-shuf').innerHTML=ico('shuf');$('#f-rep').innerHTML=ico('rep');
+
+chips();loadTrend();loadMine().then(renderFavs);go(store.get('view','home'));
+const last=store.get('last',null);if(last){queue=[last];qi=0;cur=last;au.src=last.url;paint()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
